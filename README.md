@@ -1,74 +1,127 @@
 # SessionHub
 
-SessionHub is a full-stack platform connecting Creators and Users through premium, bookable sessions. It features a robust Django backend integrated with a modern React frontend via Vite, utilizing PostgreSQL and Nginx for a robust Docker-compose deployment architecture.
+SessionHub is a premium, full-stack web application designed for wellness practitioners and seekers. It allows creators to host sessions (like Meditation, Yoga Nidra, Breathwork) and allows users to browse, book, and review them. 
 
-## Architecture
+Built with **React (Vite)**, **Django (DRF)**, **PostgreSQL**, and containerized with **Docker** & **Nginx**.
 
-- **Frontend**: React (Vite) + CSS Grid Layouts
-- **Backend**: Django + Django REST Framework (DRF)
-- **Database**: PostgreSQL
-- **Reverse Proxy**: Nginx
-- **Containerization**: Docker Compose
+---
 
-## Core Features
+## Features
+- **Authentication**: JWT-based auth via Google and GitHub OAuth.
+- **Creator Dashboard**: Manage sessions, track revenue, and monitor active bookings.
+- **Seeker Dashboard**: Browse catalog, filter by topics, view booked sessions.
+- **Test Mode Payments**: Beautifully simulated checkout flow (no real credit cards required).
+- **Reviews & Ratings**: Interactive 5-star review system for completed sessions.
+- **Real-Time Notifications**: Simulated polling for unread alerts (e.g. "Someone booked your session!").
 
-- **Role-based Authentication**: Users can log in via Google/GitHub OAuth as either a `user` or a `creator`.
-- **JWT Security**: Powered by `djangorestframework-simplejwt`.
-- **Sessions Marketplace**: Creators can add, edit, and delete their sessions.
-- **Booking System**: Users can book available sessions. The system strictly prevents duplicate active bookings.
-- **Dashboards**: Separate, tailored dashboards for Creators (to view their sessions and incoming bookings) and Users (to view their active and past bookings).
+---
 
-## Prerequisites
+## 🚀 How to Run Locally
 
-- Docker and Docker Compose installed on your machine.
-- A `.env` file containing necessary secrets.
+### 1. Prerequisites
+- [Docker](https://docs.docker.com/get-docker/) & Docker Compose installed.
+- Git installed.
 
-## Setup Instructions
+### 2. Clone the Repository
+```bash
+git clone https://github.com/Aditya-Raj-25/sessionhub.git
+cd sessionhub
+```
 
-1. **Clone the Repository**
-   ```bash
-   git clone <your-repo-url>
-   cd sessionhub
-   ```
+### 3. Setup Environment Variables
+You need two `.env` files (one for backend, one for frontend). 
 
-2. **Configure Environment Variables**
-   Copy the provided `.env.example` file to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-   Open `.env` and fill in your secure secrets. Ensure you generate a secure `DJANGO_SECRET_KEY` and `JWT_SECRET`. 
+**Backend (`.env`)**
+Create a `.env` file in the root of the project:
+```env
+DB_NAME=sessionhub_db
+DB_USER=sessionhub_user
+DB_PASSWORD=sessionhub_password
+DB_HOST=db
+DB_PORT=5432
 
-3. **Configure OAuth Clients**
-   - **Google**: 
-     - Go to the [Google Cloud Console](https://console.cloud.google.com/).
-     - Create a project and navigate to **APIs & Services > Credentials**.
-     - Create an **OAuth client ID** (Web application).
-     - Add `http://localhost` and `http://localhost:5173` to your **Authorized JavaScript origins**.
-     - Copy the Client ID into your `.env` as `GOOGLE_OAUTH_CLIENT_ID`.
-   - **GitHub**:
-     - Go to your GitHub account settings: **Developer settings > OAuth Apps**.
-     - Create a new OAuth App.
-     - Set the Homepage URL to `http://localhost` and Authorization callback URL as needed.
-     - Copy the Client ID and Secret into your `.env`.
+DJANGO_SECRET_KEY=generate_a_secure_random_key_here
+DJANGO_DEBUG=True
+JWT_SECRET=your_super_secret_jwt_key
 
-4. **Build and Run Containers**
-   ```bash
-   docker-compose up --build
-   ```
-   This will start Nginx (on port 80), the Django backend, the React frontend, and the Postgres database. The Django migrations for all apps (accounts, sessions_app, bookings_app) run automatically via the backend entrypoint.
+# OAuth Keys (See section below to generate these)
+GOOGLE_OAUTH_CLIENT_ID=your_google_client_id
+GOOGLE_OAUTH_CLIENT_SECRET=your_google_client_secret
 
-5. **Access the Application**
-   Open your browser and navigate to `http://localhost`.
+GITHUB_OAUTH_CLIENT_ID=your_github_client_id
+GITHUB_OAUTH_CLIENT_SECRET=your_github_client_secret
+```
 
-## Example Demo Flow
+**Frontend (`frontend/.env`)**
+Create a `.env` file inside the `frontend/` directory:
+```env
+VITE_GOOGLE_CLIENT_ID=your_google_client_id
+VITE_GITHUB_CLIENT_ID=your_github_client_id
+```
 
-1. **Login as Creator**: Click "Login" in the top navbar. Select the "Creator" role from the dropdown, and log in via Google.
-2. **Create a Session**: Navigate to your **Dashboard**. Click **+ Add New Session**, fill in the title, description, price, and thumbnail URL.
-3. **Login as User**: Open an incognito window. Navigate to `http://localhost` and click "Login". Keep the default "User" role selected and log in via Google.
-4. **Book the Session**: Browse the Catalog, click on the session you just created, and hit **Book Now**.
-5. **View Dashboards**: As a User, you will immediately see the session in your **My Bookings** tab. Back in the Creator's window, navigate to **Bookings Overview** to see the new booking details.
+### 4. Build and Start the Containers
+```bash
+docker-compose up --build -d
+```
+*This will spin up the Postgres DB, Django Backend, React Frontend, and Nginx proxy.*
 
-## Troubleshooting
+### 5. Run Database Migrations
+Once the containers are running, apply the database migrations:
+```bash
+docker-compose exec backend python manage.py migrate
+```
 
-- **Database Errors**: If the backend fails to connect to the database, verify your `.env` credentials match the configurations in `docker-compose.yml`.
-- **OAuth Failures**: Ensure you have selected the correct role before clicking the Google login button, and verify your client ID is correct.
+### 6. Access the App
+Open your browser and navigate to:
+👉 **[http://localhost](http://localhost)**
+
+---
+
+## 🔑 OAuth Client Setup
+
+To use Google and GitHub login, you must create OAuth applications.
+
+### Google OAuth
+1. Go to [Google Cloud Console](https://console.cloud.google.com).
+2. Create a New Project.
+3. Go to **APIs & Services -> Credentials**.
+4. Click **Create Credentials -> OAuth client ID** (Web application).
+5. Add `http://localhost` to **Authorized JavaScript origins**.
+6. Copy the **Client ID** and **Client Secret** into your `.env` files.
+
+### GitHub OAuth
+1. Go to [GitHub Developer Settings](https://github.com/settings/developers).
+2. Click **New OAuth App**.
+3. Set Homepage URL to `http://localhost`.
+4. Set Authorization callback URL to `http://localhost/auth/github/callback`.
+5. Copy the **Client ID** and **Client Secret** into your `.env` files.
+
+---
+
+## 🎬 Example Demo Flow
+
+Here is the ideal path to test the application end-to-end:
+
+### 1. Seeker Flow (Booking a Session)
+1. Go to `http://localhost` and click **Sign In**.
+2. Click **Continue with Google** (or GitHub).
+3. On the homepage, browse the catalog and select a session (e.g. "Yoga Nidra Deep Sleep").
+4. On the Session Detail page, click **Book Now**.
+5. The **Secure Checkout Modal** will appear. 
+6. Enter any mock card details (e.g. `4242 4242 4242 4242`, any future date, any CVC).
+7. Click **Pay**. The system simulates a network delay, then redirects you to your **Dashboard**.
+8. You will see the booking marked as **Confirmed**.
+
+### 2. Creator Flow (Hosting a Session)
+1. Sign in with a new account. When creating your profile (or via DB modification), ensure your role is `creator`.
+2. Navigate to your **Dashboard**. 
+3. Click **+ Add New Session** in the sidebar.
+4. Fill out the form (Title, Category, Price, Date, Time, Max Spots).
+5. Click **Create Session**. 
+6. Click the **Preview** button next to your new session to see what it looks like to the public!
+7. When users book your session, you will see your **Total Revenue** update dynamically on your dashboard.
+8. Click the **Bell Icon** (🔔) in the top right to view simulated notifications of reviews left on your sessions.
+
+---
+
+*Note: Included in this repository is `PROMPT_LOG.jsonl`, containing the full transcript/prompt history used to architect and generate this application.*
